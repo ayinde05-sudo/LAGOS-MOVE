@@ -144,19 +144,71 @@ The application must not be restricted to one corridor.
 
 Coverage and information reliability will improve progressively as genuine data becomes available.
 
-## 8. Business Model
+## 8. Business Model and Monetisation
 
-The initial development and testing approach will use free resources.
+LAGOS MOVE will operate on a FREE-FOR-USERS business model.
 
-Future revenue may come from:
-- Premium navigation features.
-- Advanced journey intelligence.
-- Personalised traffic alerts.
-- Commercial and fleet services.
+Our primary objective is to attract and retain a large community of Lagos road users by providing essential traffic information, community reporting, incident alerts and navigation without compulsory payments.
 
-Essential traffic safety information should remain accessible to free users.
+### Free User Services
 
-Revenue should be reinvested into improving the platform.
+The following services will remain free:
+
+- Lagos-wide traffic map.
+- Community traffic reporting.
+- Access to verified traffic information.
+- Road incident alerts.
+- Essential navigation and route guidance.
+- Traffic congestion information.
+- Basic journey planning.
+
+### Revenue Generation
+
+LAGOS MOVE will generate revenue through business partnerships rather than charging ordinary motorists.
+
+Potential revenue sources:
+
+1. Business advertising.
+2. Sponsored business locations and listings.
+3. Sponsored traffic information campaigns.
+4. Corporate and fleet management subscriptions.
+5. Advanced commercial traffic intelligence.
+6. Aggregated and anonymised traffic trend reports.
+7. Partnerships with transport, logistics, insurance and automotive companies.
+
+### Future Business Infrastructure
+
+The architecture should accommodate:
+
+- Business accounts.
+- Advertiser accounts.
+- Corporate dashboards.
+- Sponsored listings.
+- Advertising management.
+- Corporate subscriptions.
+- Commercial analytics.
+- Business payment integration.
+
+These features will be introduced progressively when the platform has sufficient users and reliable traffic data.
+
+### Principles
+
+- No compulsory payment for ordinary users.
+- No intrusive advertisements.
+- No selling personal location histories.
+- No advertiser influence over traffic verification.
+- No compromise of road safety.
+- No paid infrastructure without approval.
+
+Revenue generated will support infrastructure, maintenance, security and continuous development.
+
+### Core Business Philosophy
+
+FREE FOR EVERY ROAD USER.
+
+SUSTAINED BY BUSINESS PARTNERSHIPS.
+
+BUILT FOR LAGOS.
 
 ## 9. Privacy and Safety
 
