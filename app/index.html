@@ -289,7 +289,7 @@ footer {
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // SUPABASE CONNECTION
 
@@ -301,6 +301,69 @@ const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
 );
+
+// USER ACCOUNT FUNCTIONS
+
+async function signUp() {
+    const email = document.getElementById('authEmail').value.trim();
+    const password = document.getElementById('authPassword').value;
+
+    if (!email || !password) {
+        document.getElementById('authMessage').textContent =
+            'Please enter your email and password.';
+        return;
+    }
+
+    if (password.length < 8) {
+        document.getElementById('authMessage').textContent =
+            'Password must be at least 8 characters.';
+        return;
+    }
+
+    const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: {
+            emailRedirectTo: 'https://ayinde05-sudo.github.io/LAGOS-MOVE/app/'
+        }
+    });
+
+    document.getElementById('authMessage').textContent = error
+        ? error.message
+        : 'Account created. Please check your email for confirmation.';
+}
+
+async function signIn() {
+    const email = document.getElementById('authEmail').value.trim();
+    const password = document.getElementById('authPassword').value;
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+    });
+
+    document.getElementById('authMessage').textContent = error
+        ? error.message
+        : 'You are signed in successfully.';
+}
+
+async function resetPassword() {
+    const email = document.getElementById('authEmail').value.trim();
+
+    if (!email) {
+        document.getElementById('authMessage').textContent =
+            'Enter your email address first.';
+        return;
+    }
+
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: 'https://ayinde05-sudo.github.io/LAGOS-MOVE/app/'
+    });
+
+    document.getElementById('authMessage').textContent = error
+        ? error.message
+        : 'If the email is registered, a password reset link will be sent.';
+        }
     
 // INITIAL LAGOS MAP
 
