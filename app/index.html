@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b32">
+
+<title>LAGOS MOVE</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f2f5f3;
+    color: #172b24;
+}
+
+header {
+    background: #123b32;
+    color: white;
+    padding: 22px 18px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 25px;
+}
+
+header p {
+    margin-bottom: 0;
+    font-size: 14px;
+}
+
+main {
+    padding: 18px;
+    max-width: 750px;
+    margin: auto;
+}
+
+.status {
+    background: white;
+    padding: 18px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+}
+
+.status strong {
+    color: #b36b00;
+}
+
+.map {
+    background: #dce8e1;
+    min-height: 230px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+.actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+button {
+    border: none;
+    border-radius: 10px;
+    padding: 17px 10px;
+    background: #123b32;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+footer {
+    text-align: center;
+    padding: 25px 10px;
+    font-size: 12px;
+    color: #64736b;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>LAGOS MOVE</h1>
+    <p>Know the Road. Beat the Traffic.</p>
+</header>
+
+<main>
+
+    <section class="status">
+        <strong>TRAFFIC INFORMATION</strong>
+        <p>Live traffic information is not yet available.</p>
+        <p>We will display verified updates as reliable data becomes available.</p>
+    </section>
+
+    <section class="map">
+        <div>
+            <h2>Lagos Traffic Map</h2>
+            <p>Our Lagos-wide interactive map is coming soon.</p>
+            <p>One Lagos. One Connected Network.</p>
+        </div>
+    </section>
+
+    <section class="actions">
+        <button onclick="alert('Traffic reporting is coming soon.')">
+            Report Traffic
+        </button>
+
+        <button onclick="alert('Navigation is coming soon.')">
+            Navigate
+        </button>
+
+        <button onclick="alert('Traffic alerts are coming soon.')">
+            Traffic Alerts
+        </button>
+
+        <button onclick="alert('Saved journeys are coming soon.')">
+            My Journeys
+        </button>
+    </section>
+
+</main>
+
+<footer>
+    LAGOS MOVE © 2026<br>
+    Built for Lagos, Nigeria.
+</footer>
+
+</body>
+</html>
