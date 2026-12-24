@@ -252,7 +252,17 @@ footer {
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
+// SUPABASE CONNECTION
 
+const SUPABASE_URL = 'https://ckmtcitrepbuyjjzrnbe.supabase.co';
+
+const SUPABASE_KEY = 'sb_publishable_N9MHsyl38i-l2QNQl44cKw_M4jBAVfW';
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+    
 // INITIAL LAGOS MAP
 
 const map = L.map('map').setView(
