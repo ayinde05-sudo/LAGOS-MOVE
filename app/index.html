@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#123b32">
 
-<title>LAGOS MOVE</title>
+<title>LAGOS MOVE | Traffic Intelligence</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
 * {
@@ -22,12 +25,12 @@ body {
 header {
     background: #123b32;
     color: white;
-    padding: 22px 18px;
+    padding: 20px;
 }
 
 header h1 {
     margin: 0;
-    font-size: 25px;
+    font-size: 26px;
 }
 
 header p {
@@ -36,59 +39,83 @@ header p {
 }
 
 main {
-    padding: 18px;
-    max-width: 750px;
+    max-width: 850px;
     margin: auto;
+    padding: 15px;
+}
+
+.card {
+    background: white;
+    padding: 17px;
+    border-radius: 12px;
+    margin-bottom: 15px;
 }
 
 .status {
-    background: white;
-    padding: 18px;
-    border-radius: 12px;
-    margin-bottom: 16px;
+    border-left: 5px solid #e49b24;
 }
 
 .status strong {
-    color: #b36b00;
+    color: #a96500;
 }
 
-.map {
-    background: #dce8e1;
-    min-height: 230px;
+#map {
+    height: 380px;
+    width: 100%;
     border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 20px;
-    margin-bottom: 18px;
-}
-
-.actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
+    margin-bottom: 15px;
+    z-index: 1;
 }
 
 button {
     border: none;
-    border-radius: 10px;
-    padding: 17px 10px;
+    border-radius: 9px;
+    padding: 14px;
     background: #123b32;
     color: white;
     font-size: 15px;
     cursor: pointer;
 }
 
-button:hover {
-    opacity: 0.9;
+button:active {
+    opacity: 0.8;
+}
+
+.actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 13px;
+    margin: 7px 0 14px;
+    border: 1px solid #ccd5ce;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+label {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.report {
+    border-bottom: 1px solid #ddd;
+    padding: 10px 0;
+}
+
+.small {
+    font-size: 12px;
+    color: #68766d;
 }
 
 footer {
     text-align: center;
-    padding: 25px 10px;
+    padding: 25px;
     font-size: 12px;
-    color: #64736b;
+    color: #68766d;
 }
 </style>
 </head>
@@ -96,50 +123,307 @@ footer {
 <body>
 
 <header>
-    <h1>LAGOS MOVE</h1>
+    <h1>🟢 LAGOS MOVE</h1>
     <p>Know the Road. Beat the Traffic.</p>
+    <p>Lagos-wide Traffic Intelligence</p>
 </header>
 
 <main>
 
-    <section class="status">
-        <strong>TRAFFIC INFORMATION</strong>
-        <p>Live traffic information is not yet available.</p>
-        <p>We will display verified updates as reliable data becomes available.</p>
-    </section>
+<section class="card status">
+    <strong>TRAFFIC INFORMATION</strong>
+    <p>Welcome to LAGOS MOVE.</p>
+    <p>
+    Live traffic feeds are not yet connected.
+    Community reports will be displayed separately
+    and must be verified before confirmation.
+    </p>
+</section>
 
-    <section class="map">
-        <div>
-            <h2>Lagos Traffic Map</h2>
-            <p>Our Lagos-wide interactive map is coming soon.</p>
-            <p>One Lagos. One Connected Network.</p>
-        </div>
-    </section>
+<section class="card">
+    <h3>🗺️ Lagos Traffic Map</h3>
+    <p class="small">
+    Explore Lagos using the interactive map.
+    </p>
 
-    <section class="actions">
-        <button onclick="alert('Traffic reporting is coming soon.')">
-            Report Traffic
+    <div id="map"></div>
+
+    <button onclick="findLocation()">
+        📍 Find My Location
+    </button>
+</section>
+
+<section class="card">
+    <h3>🚦 Road Reporting</h3>
+    <p>Help other road users by reporting what you see.</p>
+
+    <form id="reportForm">
+
+        <label>Incident Type</label>
+
+        <select id="incident" required>
+            <option value="">Select incident</option>
+            <option>Heavy Traffic</option>
+            <option>Accident</option>
+            <option>Road Closure</option>
+            <option>Flooding</option>
+            <option>Road Construction</option>
+            <option>Broken Down Vehicle</option>
+            <option>Free Flowing Traffic</option>
+        </select>
+
+        <label>Road or Location</label>
+
+        <input
+        id="road"
+        type="text"
+        placeholder="e.g. Ikorodu Road, Mile 12"
+        required>
+
+        <label>Direction</label>
+
+        <select id="direction">
+            <option>Both directions</option>
+            <option>Towards Lagos Island</option>
+            <option>Towards Ikorodu</option>
+            <option>Towards Ojota</option>
+            <option>Other</option>
+        </select>
+
+        <label>Additional Information</label>
+
+        <textarea
+        id="details"
+        rows="3"
+        placeholder="Describe the situation"></textarea>
+
+        <button type="submit">
+            Submit Traffic Report
         </button>
 
-        <button onclick="alert('Navigation is coming soon.')">
+    </form>
+
+    <p class="small">
+    Initial demonstration: reports are stored only
+    on this device. They are not yet shared with
+    other users or verified.
+    </p>
+</section>
+
+<section class="card">
+    <h3>📢 Recent Community Reports</h3>
+    <div id="reports">
+        <p>No community reports yet.</p>
+    </div>
+</section>
+
+<section class="card">
+    <h3>🚗 Quick Actions</h3>
+
+    <div class="actions">
+
+        <button onclick="findLocation()">
+            My Location
+        </button>
+
+        <button onclick="openNavigation()">
             Navigate
         </button>
 
-        <button onclick="alert('Traffic alerts are coming soon.')">
-            Traffic Alerts
+        <button onclick="window.scrollTo(0,0)">
+            Traffic Map
         </button>
 
-        <button onclick="alert('Saved journeys are coming soon.')">
-            My Journeys
+        <button onclick="window.scrollTo(0,document.body.scrollHeight)">
+            Recent Reports
         </button>
-    </section>
+
+    </div>
+</section>
 
 </main>
 
 <footer>
     LAGOS MOVE © 2026<br>
+    Know the Road. Beat the Traffic.<br>
     Built for Lagos, Nigeria.
 </footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+// INITIAL LAGOS MAP
+
+const map = L.map('map').setView(
+    [6.6194, 3.5105], 11
+);
+
+// FREE OPENSTREETMAP LAYERS
+
+L.tileLayer(
+    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19
+    }
+).addTo(map);
+
+// IKORODU STARTING MARKER
+
+L.marker([6.6194, 3.5105])
+.addTo(map)
+.bindPopup('LAGOS MOVE - Ikorodu Starting Point')
+.openPopup();
+
+// FIND USER LOCATION
+
+function findLocation() {
+
+    if (!navigator.geolocation) {
+        alert('Location services are not supported.');
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+
+        function(position) {
+
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+
+            map.setView([lat, lon], 15);
+
+            L.marker([lat, lon])
+            .addTo(map)
+            .bindPopup('Your current location')
+            .openPopup();
+
+        },
+
+        function() {
+            alert('Unable to access your location. Check your phone permissions.');
+        }
+
+    );
+}
+
+// NAVIGATION
+
+function openNavigation() {
+
+    window.open(
+        'https://www.google.com/maps/dir/?api=1&destination=Ikorodu,Lagos',
+        '_blank'
+    );
+
+}
+
+// LOCAL TRAFFIC REPORTS
+
+function getReports() {
+
+    return JSON.parse(
+        localStorage.getItem('lagosMoveReports') || '[]'
+    );
+
+}
+
+function displayReports() {
+
+    const reports = getReports();
+
+    const container = document.getElementById('reports');
+
+    if (reports.length === 0) {
+        container.innerHTML =
+        '<p>No community reports yet.</p>';
+        return;
+    }
+
+    container.innerHTML = reports.map(report => `
+
+        <div class="report">
+
+            <strong>${escapeHTML(report.incident)}</strong>
+
+            <p>${escapeHTML(report.road)}</p>
+
+            <p>${escapeHTML(report.direction)}</p>
+
+            <p>${escapeHTML(report.details)}</p>
+
+            <p class="small">
+            Submitted: ${escapeHTML(report.time)}
+            </p>
+
+            <p class="small">
+            Status: Awaiting verification
+            </p>
+
+        </div>
+
+    `).join('');
+
+}
+
+function escapeHTML(value) {
+
+    return String(value).replace(/[&<>"']/g, function(char) {
+
+        return {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        }[char];
+
+    });
+
+}
+
+// SUBMIT REPORT
+
+document.getElementById('reportForm')
+.addEventListener('submit', function(event) {
+
+    event.preventDefault();
+
+    const report = {
+
+        incident: document.getElementById('incident').value,
+
+        road: document.getElementById('road').value,
+
+        direction: document.getElementById('direction').value,
+
+        details: document.getElementById('details').value,
+
+        time: new Date().toLocaleString()
+
+    };
+
+    const reports = getReports();
+
+    reports.unshift(report);
+
+    localStorage.setItem(
+        'lagosMoveReports',
+        JSON.stringify(reports)
+    );
+
+    this.reset();
+
+    displayReports();
+
+    alert('Report saved on this device. It has not yet been shared or verified.');
+
+});
+
+displayReports();
+
+</script>
 
 </body>
 </html>
