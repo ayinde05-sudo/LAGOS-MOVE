@@ -154,6 +154,45 @@ footer {
 </section>
 
 <section class="card">
+    <h3>👤 LAGOS MOVE Account</h3>
+
+    <p>Create an account to submit traffic reports.</p>
+
+    <label>Email Address</label>
+    <input
+        type="email"
+        id="authEmail"
+        placeholder="Enter your email"
+        required
+    >
+
+    <label>Password</label>
+    <input
+        type="password"
+        id="authPassword"
+        placeholder="Create a password"
+        minlength="8"
+        required
+    >
+
+    <button type="button" onclick="signUp()">
+        Create Account
+    </button>
+
+    <button type="button" onclick="signIn()">
+        Sign In
+    </button>
+
+    <button type="button" onclick="resetPassword()">
+        Forgot Password?
+    </button>
+
+    <p id="authMessage" class="small">
+        Registration is available to LAGOS MOVE users.
+    </p>
+</section>
+    
+<section class="card">
     <h3>🚦 Road Reporting</h3>
     <p>Help other road users by reporting what you see.</p>
 
