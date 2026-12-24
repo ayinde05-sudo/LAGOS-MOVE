@@ -7,6 +7,9 @@
 LAGOS MOVE is a Lagos-wide traffic intelligence and navigation platform designed to help motorists and commuters make informed travel decisions through reliable traffic information, community reports, incident alerts and intelligent route guidance.
 
 Our goal is to cover every part of Lagos State through one connected platform.
+LAGOS MOVE is designed for every Lagos resident and visitor, regardless of whether they own a vehicle. It empowers motorists, passengers, pedestrians and commuters to understand traffic conditions, plan journeys, compare destinations and make informed travel decisions before and during their journeys.
+
+One Lagos. One Platform. Everyone Connected.
 
 ## 2. Geographic Coverage
 
