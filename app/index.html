@@ -519,17 +519,18 @@ async function displayReports() {
     try {
 
         const { data, error } = await supabaseClient
-            .from('traffic_reports')
-            .select(`
-                report_type,
-                road_name,
-                direction,
-                details,
-                verification_status,
-                created_at
-            `)
-            .order('created_at', { ascending: false })
-            .limit(20);
+    .from('traffic_reports')
+    .select(`
+        report_type,
+        road_name,
+        direction,
+        details,
+        verification_status,
+        created_at
+    `)
+    .eq('verification_status', 'verified')
+    .order('created_at', { ascending: false })
+    .limit(20);
 
         if (error) {
             container.innerHTML =
