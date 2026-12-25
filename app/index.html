@@ -156,42 +156,31 @@ footer {
 <section class="card">
     <h3>👤 LAGOS MOVE Account</h3>
 
-    <p>Create an account to submit traffic reports.</p>
+    <div id="accountForm">
+        <p>Create an account to submit traffic reports.</p>
 
-    <label>Email Address</label>
-    <input
-        type="email"
-        id="authEmail"
-        placeholder="Enter your email"
-        required
-    >
+        <label>Email Address</label>
+        <input type="email" id="authEmail" placeholder="Enter your email">
 
-    <label>Password</label>
-    <input
-        type="password"
-        id="authPassword"
-        placeholder="Create a password"
-        minlength="8"
-        required
-    >
+        <label>Password</label>
+        <input type="password" id="authPassword" placeholder="Enter your password">
 
-    <button type="button" onclick="signUp()">
-        Create Account
-    </button>
+        <button type="button" onclick="signUp()">Create Account</button>
+        <button type="button" onclick="signIn()">Sign In</button>
+        <button type="button" onclick="resetPassword()">Forgot Password?</button>
+    </div>
 
-    <button type="button" onclick="signIn()">
-        Sign In
-    </button>
-
-    <button type="button" onclick="resetPassword()">
-        Forgot Password?
-    </button>
+    <div id="accountSignedIn" style="display:none;">
+        <p>🟢 You are signed in.</p>
+        <p id="signedInEmail"></p>
+        <button type="button" onclick="signOut()">Sign Out</button>
+    </div>
 
     <p id="authMessage" class="small">
         Registration is available to LAGOS MOVE users.
     </p>
 </section>
-    
+
 <section class="card">
     <h3>🚦 Road Reporting</h3>
     <p>Help other road users by reporting what you see.</p>
@@ -363,7 +352,62 @@ async function resetPassword() {
     document.getElementById('authMessage').textContent = error
         ? error.message
         : 'If the email is registered, a password reset link will be sent.';
-        }
+}
+    // ACCOUNT DISPLAY
+
+function updateAccountUI(session) {
+
+    const accountForm = document.getElementById('accountForm');
+    const accountSignedIn = document.getElementById('accountSignedIn');
+    const signedInEmail = document.getElementById('signedInEmail');
+    const authMessage = document.getElementById('authMessage');
+
+    if (session && session.user) {
+
+        accountForm.style.display = 'none';
+        accountSignedIn.style.display = 'block';
+        signedInEmail.textContent = session.user.email;
+
+        authMessage.textContent = '';
+
+    } else {
+
+        accountForm.style.display = 'block';
+        accountSignedIn.style.display = 'none';
+        signedInEmail.textContent = '';
+
+    }
+}
+
+// CHECK EXISTING LOGIN
+
+supabaseClient.auth.getSession().then(({ data, error }) => {
+
+    if (!error) {
+        updateAccountUI(data.session);
+    }
+
+});
+
+// LISTEN FOR LOGIN CHANGES
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+
+    updateAccountUI(session);
+
+});
+
+// SIGN OUT
+
+async function signOut() {
+
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+        document.getElementById('authMessage').textContent = error.message;
+    }
+
+}
     
 // INITIAL LAGOS MAP
 
