@@ -232,10 +232,9 @@ footer {
     </form>
 
     <p class="small">
-    Initial demonstration: reports are stored only
-    on this device. They are not yet shared with
-    other users or verified.
-    </p>
+Reports are submitted to our database and await
+verification. They are not yet displayed to other users.
+</p>
 </section>
 
 <section class="card">
@@ -539,41 +538,61 @@ function escapeHTML(value) {
 
 }
 
-// SUBMIT REPORT
+// SUBMIT REPORT TO SUPABASE
 
 document.getElementById('reportForm')
-.addEventListener('submit', function(event) {
+.addEventListener('submit', async function(event) {
 
     event.preventDefault();
 
-    const report = {
+    const button = this.querySelector('button[type="submit"]');
 
-        incident: document.getElementById('incident').value,
+    button.disabled = true;
+    button.textContent = 'Submitting...';
 
-        road: document.getElementById('road').value,
+    try {
 
-        direction: document.getElementById('direction').value,
+        const { data, error: userError } =
+            await supabaseClient.auth.getUser();
 
-        details: document.getElementById('details').value,
+        if (userError || !data.user) {
+            alert('Please sign in before submitting a report.');
+            return;
+        }
 
-        time: new Date().toLocaleString()
+        const report = {
+            reporter_id: data.user.id,
+            report_type: document.getElementById('incident').value,
+            road_name: document.getElementById('road').value.trim(),
+            location_description: document.getElementById('road').value.trim(),
+            direction: document.getElementById('direction').value,
+            details: document.getElementById('details').value.trim(),
+            verification_status: 'unverified'
+        };
 
-    };
+        const { error } = await supabaseClient
+            .from('traffic_reports')
+            .insert([report]);
 
-    const reports = getReports();
+        if (error) {
+            alert('Submission failed: ' + error.message);
+            return;
+        }
 
-    reports.unshift(report);
+        this.reset();
 
-    localStorage.setItem(
-        'lagosMoveReports',
-        JSON.stringify(reports)
-    );
+        alert('Your traffic report has been submitted successfully. It is awaiting verification.');
 
-    this.reset();
+    } catch (error) {
 
-    displayReports();
+        alert('Something went wrong: ' + error.message);
 
-    alert('Report saved on this device. It has not yet been shared or verified.');
+    } finally {
+
+        button.disabled = false;
+        button.textContent = 'Submit Traffic Report';
+
+    }
 
 });
 
