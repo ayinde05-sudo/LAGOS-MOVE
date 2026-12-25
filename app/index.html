@@ -474,58 +474,10 @@ function openNavigation() {
 
 }
 
-// LOCAL TRAFFIC REPORTS
-
-function getReports() {
-
-    return JSON.parse(
-        localStorage.getItem('lagosMoveReports') || '[]'
-    );
-
-}
-
-function displayReports() {
-
-    const reports = getReports();
-
-    const container = document.getElementById('reports');
-
-    if (reports.length === 0) {
-        container.innerHTML =
-        '<p>No community reports yet.</p>';
-        return;
-    }
-
-    container.innerHTML = reports.map(report => `
-
-        <div class="report">
-
-            <strong>${escapeHTML(report.incident)}</strong>
-
-            <p>${escapeHTML(report.road)}</p>
-
-            <p>${escapeHTML(report.direction)}</p>
-
-            <p>${escapeHTML(report.details)}</p>
-
-            <p class="small">
-            Submitted: ${escapeHTML(report.time)}
-            </p>
-
-            <p class="small">
-            Status: Awaiting verification
-            </p>
-
-        </div>
-
-    `).join('');
-
-}
+// COMMUNITY REPORTS FROM SUPABASE
 
 function escapeHTML(value) {
-
-    return String(value).replace(/[&<>"']/g, function(char) {
-
+    return String(value ?? '').replace(/[&<>"']/g, function(char) {
         return {
             '&': '&amp;',
             '<': '&lt;',
@@ -533,8 +485,112 @@ function escapeHTML(value) {
             '"': '&quot;',
             "'": '&#39;'
         }[char];
-
     });
+}
+
+// DISPLAY INCIDENT NAMES
+
+function formatIncident(type) {
+
+    const incidentNames = {
+        free_flowing: 'Free Flowing Traffic',
+        slow_traffic: 'Slow Traffic',
+        heavy_traffic: 'Heavy Traffic',
+        standstill: 'Standstill Traffic',
+        accident: 'Accident',
+        flooding: 'Flooding',
+        vehicle_breakdown: 'Broken Down Vehicle',
+        road_closure: 'Road Closure',
+        roadworks: 'Road Construction',
+        obstruction: 'Road Obstruction'
+    };
+
+    return incidentNames[type] || type;
+}
+
+// FETCH AND DISPLAY REPORTS
+
+async function displayReports() {
+
+    const container = document.getElementById('reports');
+
+    container.innerHTML = '<p>Loading community reports...</p>';
+
+    try {
+
+        const { data, error } = await supabaseClient
+            .from('traffic_reports')
+            .select(`
+                report_type,
+                road_name,
+                direction,
+                details,
+                verification_status,
+                created_at
+            `)
+            .order('created_at', { ascending: false })
+            .limit(20);
+
+        if (error) {
+            container.innerHTML =
+                '<p>Unable to load community reports.</p>';
+            console.error(error);
+            return;
+        }
+
+        if (!data || data.length === 0) {
+            container.innerHTML =
+                '<p>No community reports yet.</p>';
+            return;
+        }
+
+        container.innerHTML = data.map(report => {
+
+            const status =
+                report.verification_status === 'verified'
+                ? 'Verified'
+                : 'Awaiting Verification';
+
+            const submittedTime = report.created_at
+                ? new Date(report.created_at).toLocaleString()
+                : 'Time unavailable';
+
+            return `
+
+                <div class="report">
+
+                    <strong>
+                        ${escapeHTML(formatIncident(report.report_type))}
+                    </strong>
+
+                    <p>${escapeHTML(report.road_name)}</p>
+
+                    <p>${escapeHTML(report.direction || 'Direction not specified')}</p>
+
+                    <p>${escapeHTML(report.details || 'No additional information')}</p>
+
+                    <p class="small">
+                        Submitted: ${escapeHTML(submittedTime)}
+                    </p>
+
+                    <p class="small">
+                        Status: ${escapeHTML(status)}
+                    </p>
+
+                </div>
+
+            `;
+
+        }).join('');
+
+    } catch (error) {
+
+        container.innerHTML =
+            '<p>Something went wrong while loading reports.</p>';
+
+        console.error(error);
+
+    }
 
 }
 
