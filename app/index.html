@@ -161,7 +161,14 @@ footer {
         📍 Find My Location
     </button>
 </section>
-
+<section id="route-planner" style="padding:16px;margin:16px;background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.08)">
+  <h2>🧭 Alternative Route Planner</h2>
+  <p>Enter where you are going from and to. ONAEKOLINK will show route options and warn you if a verified BLOCKED or HEAVY report may affect your journey. Officers' directions and road signs override the app.</p>
+  <input id="route-from" placeholder="From e.g. Ikorodu, Lagos" style="width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px">
+  <input id="route-to" placeholder="To e.g. Ojota, Lagos" style="width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px">
+  <button onclick="planRoute()" style="width:100%;padding:13px;border:0;border-radius:10px;background:#0b6b3a;color:#fff;font-weight:700">Show Route Options</button>
+  <div id="route-result" style="margin-top:12px"></div>
+</section>
 <section class="card">
     <h3>👤 ONAEKOLINK Account</h3>
 
@@ -704,7 +711,36 @@ if (installButton) {
 
 window.addEventListener('appinstalled', () => {
   if (installButton) installButton.style.display = 'none';
-});
+});let routeLayers=[];
+async function geocodePlace(q){
+  const url='https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q+', Lagos, Nigeria');
+  const r=await fetch(url); const d=await r.json();
+  if(!d.length) throw new Error('Place not found: '+q);
+  return {lat:parseFloat(d[0].lat),lon:parseFloat(d[0].lon)};
+}
+async function planRoute(){
+  const box=document.getElementById('route-result');
+  box.innerHTML='Finding route options…';
+  try{
+    const from=await geocodePlace(document.getElementById('route-from').value.trim());
+    const to=await geocodePlace(document.getElementById('route-to').value.trim());
+    const url=`https://router.project-osrm.org/route/v1/driving/${from.lon},${from.lat};${to.lon},${to.lat}?overview=full&geometries=geojson&alternatives=3`;
+    const r=await fetch(url); const d=await r.json();
+    if(!d.routes||!d.routes.length) throw new Error('No route found');
+    routeLayers.forEach(l=>map.removeLayer(l)); routeLayers=[];
+    const colours=['#0b6b3a','#f59e0b','#2563eb'];
+    let html='<h3>Route options</h3>';
+    d.routes.forEach((route,i)=>{
+      const coords=route.geometry.coordinates.map(c=>[c[1],c[0]]);
+      const line=L.polyline(coords,{color:colours[i%3],weight:6,opacity:.85}).addTo(map);
+      routeLayers.push(line);
+      html+=`<p><b>Option ${i+1}:</b> ${(route.distance/1000).toFixed(1)} km • about ${Math.round(route.duration/60)} mins normal driving estimate</p>`;
+    });
+    map.fitBounds(routeLayers[0].getBounds());
+    html+='<p>⚠️ Check Latest Verified Traffic Reports before you move. If your route passes a BLOCKED or HEAVY area, choose another option or wait for official diversion. Do not enter flooded, closed or one-way roads.</p>';
+    box.innerHTML=html;
+  }catch(e){ box.innerHTML='Could not plan route: '+e.message; }
+}
 </script>
 
 </body>
