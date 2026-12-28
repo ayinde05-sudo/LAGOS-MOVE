@@ -239,9 +239,9 @@ verification. They are not yet displayed to other users.
 </section>
 
 <section class="card">
-    <h3>📢 Latest Verified Traffic Reports./h3>
+    <h3>📢 Latest Verified Traffic Reports</h3>
     <div id="reports">
-        <p>No community reports yet.</p>
+        <p>No verified reports yet.</p>
     </div>
 </section>
 
@@ -515,46 +515,42 @@ async function displayReports() {
 
     const container = document.getElementById('reports');
 
-    container.innerHTML = '<p>Loading community reports...</p>';
+    container.innerHTML = '<p>Loading verified reports...</p>';
 
     try {
 
         const { data, error } = await supabaseClient
     .from('public_traffic_reports')
     .select(`
-        report_type,
-        road_name,
+        area,
+        segment,
         direction,
-        details,
-        verification_status,
-        created_at
+        status,
+        label,
+        summary, cause, officer_action, reported_at, checked_at, expires_at
     `)
-    .eq('verification_status', 'verified')
-    .order('created_at', { ascending: false })
+    
+    .order('reported_at', { ascending: false })
     .limit(20);
 
         if (error) {
             container.innerHTML =
-                '<p>Unable to load community reports.</p>';
+                '<p>Unable to load verified reports.</p>';
             console.error(error);
             return;
         }
 
         if (!data || data.length === 0) {
             container.innerHTML =
-                '<p>No community reports yet.</p>';
+                '<p>No verified reports yet.</p>';
             return;
         }
 
         container.innerHTML = data.map(report => {
 
-            const status =
-                report.verification_status === 'verified'
-                ? 'Verified'
-                : 'Awaiting Verification';
-
-            const submittedTime = report.created_at
-                ? new Date(report.created_at).toLocaleString()
+            const status = report.label;
+            const submittedTime = report.reported_at
+                ? new Date(report.reported_at).toLocaleString()
                 : 'Time unavailable';
 
             return `
@@ -562,21 +558,21 @@ async function displayReports() {
                 <div class="report">
 
                     <strong>
-                        ${escapeHTML(formatIncident(report.report_type))}
+                        ${escapeHTML(formatIncident(report.status))}
                     </strong>
 
-                    <p>${escapeHTML(report.road_name)}</p>
+                    <p>${escapeHTML(report.segment)}</p>
 
                     <p>${escapeHTML(report.direction || 'Direction not specified')}</p>
 
-                    <p>${escapeHTML(report.details || 'No additional information')}</p>
+                    <p>${escapeHTML(report.summary || 'No additional information')}</p>
 
                     <p class="small">
-                        Submitted: ${escapeHTML(submittedTime)}
+                        Reported: ${escapeHTML(submittedTime)}
                     </p>
 
                     <p class="small">
-                        Status: ${escapeHTML(status)}
+                        Label: ${escapeHTML(status)}
                     </p>
 
                 </div>
