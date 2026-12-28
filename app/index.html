@@ -6,7 +6,10 @@
 <meta name="theme-color" content="#123b32">
 
 <title>ONAEKOLINK | Traffic Intelligence</title>
+<link rel="manifest" href="manifest.webmanifest">
 
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet"
 href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
@@ -669,6 +672,12 @@ const { error } = await supabaseClient
 });
 
 displayReports();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js');
+  });
+}
 
 </script>
 
