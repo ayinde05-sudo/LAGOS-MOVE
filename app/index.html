@@ -547,39 +547,54 @@ async function displayReports() {
         }
 
         container.innerHTML = data.map(report => {
+container.innerHTML = data.map(report => {
+  const statusText = {
+    FREE: '🟢 Free movement',
+    SLOW: '🟡 Slow movement',
+    HEAVY: '🟠 Heavy traffic',
+    BLOCKED: '🔴 Blocked',
+    CLEARED: '✅ Cleared',
+    NO_REPORT: '⚪ No report yet'
+  }[report.status] || report.status || 'Traffic update';
 
-            const status = report.label;
-            const submittedTime = report.reported_at
-                ? new Date(report.reported_at).toLocaleString()
-                : 'Time unavailable';
+  const labelText = {
+    CONFIRMED: 'Confirmed report',
+    SINGLE_REPORT: 'Single report',
+    TYPICAL: 'Typical pattern',
+    NO_REPORT: 'No report yet'
+  }[report.label] || report.label || 'Verified report';
 
-            return `
+  const submittedTime = report.reported_at
+    ? new Date(report.reported_at).toLocaleString()
+    : 'Time unavailable';
 
-                <div class="report">
+  return `
+    <div class="report">
+      <strong>${escapeHTML(statusText)}</strong>
 
-                    <strong>
-                        ${escapeHTML(formatIncident(report.status))}
-                    </strong>
+      <p>
+        <strong>${escapeHTML(report.area || 'Lagos')}</strong>
+        ${report.segment ? ' — ' + escapeHTML(report.segment) : ''}
+      </p>
 
-                    <p>${escapeHTML(report.segment)}</p>
+      <p>${escapeHTML(report.direction || 'Direction not stated')}</p>
 
-                    <p>${escapeHTML(report.direction || 'Direction not specified')}</p>
+      <p>${escapeHTML(report.summary || 'No additional details.')}</p>
 
-                    <p>${escapeHTML(report.summary || 'No additional information')}</p>
+      ${report.cause ? `<p><strong>Cause:</strong> ${escapeHTML(report.cause)}</p>` : ''}
 
-                    <p class="small">
-                        Reported: ${escapeHTML(submittedTime)}
-                    </p>
+      ${report.officer_action ? `<p><strong>Officers:</strong> ${escapeHTML(report.officer_action)}</p>` : ''}
 
-                    <p class="small">
-                        Label: ${escapeHTML(status)}
-                    </p>
+      <p class="small">
+        Reported: ${escapeHTML(submittedTime)}
+      </p>
 
-                </div>
-
-            `;
-
-        }).join('');
+      <p class="small">
+        ${escapeHTML(labelText)}
+      </p>
+    </div>
+  `;
+}).join('');
 
     } catch (error) {
 
