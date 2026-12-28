@@ -712,11 +712,24 @@ if (installButton) {
 window.addEventListener('appinstalled', () => {
   if (installButton) installButton.style.display = 'none';
 });let routeLayers=[];
+const knownPlaces={
+'ikorodu':{lat:6.6194,lon:3.5105},'ojota':{lat:6.5880,lon:3.3810},'maryland':{lat:6.5740,lon:3.3670},
+'lagos island':{lat:6.4520,lon:3.3900},'cms':{lat:6.4520,lon:3.3900},'berger':{lat:6.6410,lon:3.3700},
+'ajah':{lat:6.4690,lon:3.5850},'lekki':{lat:6.4470,lon:3.4720},'apapa':{lat:6.4480,lon:3.3590},
+'mile 2':{lat:6.4590,lon:3.3220},'oshodi':{lat:6.5550,lon:3.3450},'ikeja':{lat:6.6010,lon:3.3510},
+'yaba':{lat:6.5090,lon:3.3710},'surulere':{lat:6.4960,lon:3.3480},'festac':{lat:6.4660,lon:3.2830},
+'egbeda':{lat:6.5960,lon:3.2950},'iyana ipaja':{lat:6.6190,lon:3.2990},'gbagada':{lat:6.5560,lon:3.3880},
+'victoria island':{lat:6.4280,lon:3.4210},'ikoyi':{lat:6.4520,lon:3.4350},'epe':{lat:6.5840,lon:3.9830},
+'badagry':{lat:6.4160,lon:2.8870}
+};
 async function geocodePlace(q){
-  const url='https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q+', Lagos, Nigeria');
+  const key=q.trim().toLowerCase();
+  if(knownPlaces[key]) return knownPlaces[key];
+  const url='https://nominatim.openstreetmap.org/search?format=json&limit=5&q='+encodeURIComponent(q+', Lagos, Nigeria');
   const r=await fetch(url); const d=await r.json();
-  if(!d.length) throw new Error('Place not found: '+q);
-  return {lat:parseFloat(d[0].lat),lon:parseFloat(d[0].lon)};
+  const good=d.find(x=>x.class!=='boundary')||d[0];
+  if(!good) throw new Error('Place not found: '+q);
+  return {lat:parseFloat(good.lat),lon:parseFloat(good.lon)};
 }
 async function planRoute(){
   const box=document.getElementById('route-result');
