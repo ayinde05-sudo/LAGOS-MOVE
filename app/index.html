@@ -615,18 +615,22 @@ document.getElementById('reportForm')
         }
 
         const report = {
-            reporter_id: data.user.id,
-            report_type: document.getElementById('incident').value,
-            road_name: document.getElementById('road').value.trim(),
-            location_description: document.getElementById('road').value.trim(),
-            direction: document.getElementById('direction').value,
-            details: document.getElementById('details').value.trim(),
-            verification_status: 'unverified'
-        };
+  reporter_id: data.user.id,
+  area: document.getElementById('road').value.trim(),
+  direction: document.getElementById('direction').value,
+  description:
+    document.getElementById('incident').value +
+    ' | ' +
+    document.getElementById('road').value.trim() +
+    ' | ' +
+    document.getElementById('details').value.trim(),
+  observed_at: new Date().toISOString(),
+  status: 'pending'
+};
 
-        const { error } = await supabaseClient
-            .from('traffic_reports')
-            .insert([report]);
+const { error } = await supabaseClient
+  .from('pending_reports')
+  .insert([report]);
 
         if (error) {
             alert('Submission failed: ' + error.message);
