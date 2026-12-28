@@ -132,7 +132,12 @@ footer {
     <p>Lagos-wide Traffic Intelligence</p>
 </header>
 
-<main>
+<main><section class="card">
+  <h3>📲 Install ONAEKOLINK</h3>
+  <p>Install ONAEKOLINK on your phone for quick access to verified Lagos traffic reports.</p>
+  <button id="installButton" style="display:none;">Install ONAEKOLINK</button>
+  <p class="small">Android: tap Install ONAEKOLINK, or open Chrome menu ⋮ and tap Install app. iPhone: tap Share, then Add to Home Screen.</p>
+</section>
 
 <section class="card status">
     <strong>TRAFFIC INFORMATION</strong>
@@ -678,7 +683,28 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('service-worker.js');
   });
 }
+let deferredInstallPrompt = null;
+const installButton = document.getElementById('installButton');
 
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  if (installButton) installButton.style.display = 'inline-block';
+});
+
+if (installButton) {
+  installButton.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    installButton.style.display = 'none';
+  });
+}
+
+window.addEventListener('appinstalled', () => {
+  if (installButton) installButton.style.display = 'none';
+});
 </script>
 
 </body>
