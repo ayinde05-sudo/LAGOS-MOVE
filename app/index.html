@@ -142,6 +142,11 @@ footer {
   <p>Install ONAEKOLINK on your phone for quick access to verified Lagos traffic reports.</p>
   <button id="installButton" style="display:none;">Install ONAEKOLINK</button>
   <p class="small">Android: tap Install ONAEKOLINK, or open Chrome menu ⋮ and tap Install app. iPhone: tap Share, then Add to Home Screen.</p>
+</section><section style="margin:20px;padding:20px;background:#e8f5ee;border-radius:16px;text-align:center">
+  <h2>📤 Invite Friends & Family</h2>
+  <p>Share ONAEKOLINK with your contacts. Let them plan their journey better, avoid unnecessary delays, and reach their destination faster.</p>
+  <button id="shareAppBtn" style="background:#128C4B;color:white;border:0;padding:14px 22px;border-radius:12px;font-size:17px;font-weight:bold">Invite / Share ONAEKOLINK</button>
+  <p id="shareStatus"></p>
 </section>
 
 <section class="card status">
@@ -759,6 +764,21 @@ async function planRoute(){
     box.innerHTML=html;
   }catch(e){ box.innerHTML='Could not plan route: '+e.message; }
 }
+</script><script>
+document.getElementById('shareAppBtn').addEventListener('click', async () => {
+  const shareData = {
+    title: 'ONAEKOLINK | Traffic Intelligence',
+    text: 'Please kindly share the ONAEKOLINK app with your contacts. ONAEKOLINK is a good companion and journey planner that will help you plan your journey better, avoid unnecessary delays, and reach your destination faster. Connecting Lagos. Moving Nigeria.',
+    url: 'https://ayinde05-sudo.github.io/LAGOS-MOVE/app/'
+  };
+  try {
+    if (navigator.share) { await navigator.share(shareData); }
+    else {
+      await navigator.clipboard.writeText(shareData.text + ' Install free: ' + shareData.url);
+      document.getElementById('shareStatus').textContent = 'Invite message copied. Paste it anywhere to share.';
+    }
+  } catch (e) {}
+});
 </script>
 
 </body>
