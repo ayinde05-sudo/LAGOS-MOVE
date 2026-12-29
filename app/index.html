@@ -780,6 +780,51 @@ document.getElementById('shareAppBtn').addEventListener('click', async () => {
   } catch (e) {}
 });
 </script>
-
+<script>
+let reportMarkers=[];
+async function drawReportMarkers(){
+  try{
+    const {data,error}=await supabaseClient.from('public_traffic_reports')
+      .select('area,segment,direction,status,label,summary,checked_at,expires_at')
+      .order('checked_at',{ascending:false}).limit(20);
+    if(error||!data||typeof map==='undefined') return;
+    reportMarkers.forEach(m=>map.removeLayer(m)); reportMarkers=[];
+    const places={
+      ikorodu:[6.6194,3.5105],ojota:[6.5880,3.3810],maryland:[6.5740,3.3670],
+      'lagos island':[6.4520,3.3900],cms:[6.4520,3.3900],berger:[6.6340,3.3720],
+      ajah:[6.4690,3.5850],lekki:[6.4470,3.4720],apapa:[6.4480,3.3590],
+      'mile 2':[6.4590,3.3220],oshodi:[6.5550,3.3450],ikeja:[6.6010,3.3510],
+      yaba:[6.5090,3.3710],surulere:[6.4960,3.3480],festac:[6.4660,3.2830],
+      egbeda:[6.5960,3.2950],'iyana ipaja':[6.6190,3.2990],gbagada:[6.5560,3.3880],
+      'victoria island':[6.4280,3.4210],ikoyi:[6.4520,3.4350],epe:[6.5840,3.9830],
+      badagry:[6.4160,2.8870],ejigbo:[6.5450,3.3050],'mile 12':[6.6040,3.3940],
+      'iju-ishaga':[6.6480,3.3230],agege:[6.6180,3.3210],anthony:[6.5640,3.3680],
+      ogolonto:[6.6120,3.4700],ojuelegba:[6.5060,3.3640]
+    };
+    const colours={FREE:'#16a34a',SLOW:'#eab308',HEAVY:'#f97316',BLOCKED:'#dc2626',CLEARED:'#2563eb',NO_REPORT:'#6b7280'};
+    data.forEach(r=>{
+      if(r.expires_at && new Date(r.expires_at)<new Date()) return;
+      const text=((r.area||'')+' '+(r.segment||'')).toLowerCase();
+      const key=Object.keys(places).find(k=>text.includes(k));
+      if(!key) return;
+      const marker=L.circleMarker(places[key],{
+        radius:11,color:'#ffffff',weight:2,
+        fillColor:colours[r.status]||'#6b7280',fillOpacity:0.95
+      }).addTo(map);
+      marker.bindPopup(
+        '<strong>'+(r.status||'Traffic update')+'</strong><br>'+
+        (r.area||'')+' — '+(r.segment||'')+'<br>'+
+        'Direction: '+(r.direction||'Not confirmed')+'<br>'+
+        (r.summary||'')+'<br>'+
+        'Checked: '+(r.checked_at?new Date(r.checked_at).toLocaleString():'')+'<br>'+
+        'Expires: '+(r.expires_at?new Date(r.expires_at).toLocaleString():'')
+      );
+      reportMarkers.push(marker);
+    });
+  }catch(e){console.error(e);}
+}
+drawReportMarkers();
+setInterval(drawReportMarkers,300000);
+          </script>
 </body>
 </html>
